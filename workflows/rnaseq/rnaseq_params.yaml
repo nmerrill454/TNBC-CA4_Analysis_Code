@@ -1,0 +1,43 @@
+# nf-core/rnaseq — the 35 paper samples, with the 8 PDX host/graft separated.
+#
+# Differences from rnaseq_params_paper35.yaml:
+#   - the 8 PDX samples read xengsort GRAFT FASTQs instead of raw
+#   - a SEPARATE outdir, so the original run survives for before/after comparison
+#
+# GRAFT ONLY — confirmed by Peter Ulintz 2026-09-19, and supported by measurement:
+# the `both` bucket (2.94 % of RNA-seq reads) is ~95 % rDNA-region lncRNA and SRP RNA,
+# only ~25 % of it maps to human transcripts at all, and 26 checked cancer genes
+# contribute 0.000 %. See docs/reasoning/both_bucket_composition.md.
+#
+# Measured mouse content in RNA-seq: 1.004 % mean (0.404-1.655 %).
+#
+# Run with the SAME NXF_WORK as the original: the 27 cell-line rows are byte-identical,
+# so their task hashes match and they are reused from cache. Only the 8 PDX re-run.
+
+# nf-core/rnaseq — the 35 samples in the TNBC manuscript (RNA-seq run Nova-2943)
+#
+# Cohort: 27 cell lines + 8 PDXs, defined by the RNAseq sheet of
+# "Supplementary Table 2 Final.xlsx". All 35 verified present with R1+R2 on disk
+# (see data/results/paper35_data_inventory.csv).
+#
+# Versions/reference match the lab's 2026-merrill-IBC_vs_NonIBC run so the two
+# projects stay directly comparable (nf-core/rnaseq 3.23.0, star_rsem, Ensembl 113).
+
+input: /path/to/data/rnaseq/rnaseq.samplesheet.csv
+
+outdir: /path/to/data/rnaseq/results/rnaseq_paper35_xengsort_ensembl113
+
+fasta: /path/to/references/Ensembl_GRCh38/Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa
+gtf: /path/to/references/Ensembl_GRCh38/Homo_sapiens.GRCh38.113.gtf
+
+# dupRadar hung indefinitely (0% CPU) on the two largest BAMs — CAL1483Dp2612-26-18
+# (24.6 GB) and HCC21573D (11.2 GB) — on both the original nodes and on retry. It is a
+# QC-only step producing one duplication-vs-expression plot; no counts or alignments
+# depend on it, and Picard MarkDuplicates still reports duplicate rates.
+# See docs/reasoning/dupradar_hang_investigation.md — includes how to re-enable it with
+# more memory if the plot is wanted.
+skip_dupradar: true
+
+aligner: star_rsem
+save_reference: true
+igenomes_ignore: true

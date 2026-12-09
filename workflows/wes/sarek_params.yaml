@@ -1,0 +1,67 @@
+# nf-core/sarek — the 35 paper samples, with the 8 PDX samples host/graft separated.
+#
+# Difference from sarek_params_paper35.yaml:
+#   - the 8 PDX samples read xengsort GRAFT FASTQs instead of raw
+#   - a SEPARATE outdir, so the original run survives for before/after comparison
+#
+# graft-only is used here because xengsort measured the `both` bucket at 0.01 % in WES —
+# immaterial. (RNA-seq is different: `both` is ~2.9 % there, ~3x the mouse content, and
+# that choice is still open.) Measured mouse content in WES: 0.039 % mean, 0.006-0.093 %.
+# See docs/reasoning/ and data/results/pdx_xengsort_summary.csv.
+#
+# Run with the SAME NXF_WORK as the original: the 27 cell-line samplesheet rows are
+# byte-identical, so their task hashes match and they are reused from cache rather than
+# realigned. Only the 8 PDX re-run, plus joint genotyping (its inputs changed) and
+# everything downstream of it.
+
+# nf-core/sarek — the 35 samples in the TNBC manuscript (WES run 2931)
+#
+# Tool selection follows Peter Ulintz's instructions (2026-09-14):
+#   - HaplotypeCaller for germline calling
+#   - the SeqCap EZ Exome v3 capture BED as intervals
+#   - NO CNV calling, NO ASCAT
+#   - Mutect2 was raised, but there are NO matched normals in this cohort
+#     (checked all 35 paper samples and all 97 in run 2931 — no saliva/blood/
+#     germline samples), so somatic calling is not possible. Germline only.
+#
+# Reference: GATK GRCh38 bundle (chr-prefixed contigs).
+# Note RNA-seq uses Ensembl GRCh38 instead — same build, different contig naming.
+# Anything passed to sarek, the intervals BED included, must be chr-prefixed.
+
+input: '/path/to/data/wes/sarek.samplesheet.csv'
+outdir: '/path/to/data/wes/results/sarek_paper35_xengsort'
+
+step: 'mapping'
+tools: 'haplotypecaller,vep,snpeff'
+# vcftools --TsTv-by-count segfaulted ("Aborted (core dumped)") on the 35-sample,
+# 219,608-variant joint VCF — a known vcftools weakness on large multi-sample files.
+# It computes only the transition/transversion ratio, a QC summary statistic; no data
+# depends on it. Because it sits upstream of annotation in the DAG, its crash blocked
+# VEP/snpEff and MultiQC. bcftools stats still runs and reports Ts/Tv anyway.
+skip_tools: 'vcftools'
+
+wes: true
+joint_germline: true
+igenomes_ignore: true
+
+# Capture intervals — SeqCap EZ Exome v3, lifted hg19 -> GRCh38 on 2026-09-15.
+#
+# The BED supplied in config/ is hg19 and UCSC hosts this kit for hg19 only, so it was
+# lifted locally with src/Python/liftover_capture_bed.py (UCSC liftOver + hg19ToHg38 chain).
+# 367,731 of 368,146 intervals mapped (99.89%), 64.2 Mb retained, coordinate-sorted,
+# all contigs present in the GATK reference. See docs/tasks/capture_bed_liftover.md.
+intervals: '/path/to/SeqCap_EZ_Exome_v3_capture.GRCh38.bed'
+
+fasta: '/path/to/references/GRCh38/Homo_sapiens_assembly38.fasta'
+fasta_fai: '/path/to/references/GRCh38/Homo_sapiens_assembly38.fasta.fai'
+dict: '/path/to/references/GRCh38/Homo_sapiens_assembly38.dict'
+bwamem2: '/path/to/references/GRCh38/bwamem2'
+dbsnp: '/path/to/references/GRCh38/known_sites/Homo_sapiens_assembly38.dbsnp138.vcf.gz'
+known_indels: '/path/to/references/GRCh38/known_sites/Mills_and_1000G_gold_standard.indels.hg38.vcf.gz'
+known_snps: '/path/to/references/GRCh38/known_sites/1000G_omni2.5.hg38.vcf.gz'
+
+snpeff_db: 'GRCh38.99'
+vep_cache_version: '115'
+vep_genome: 'GRCh38'
+vep_species: 'homo_sapiens'
+vep_cache: '/path/to/references/vep_cache'

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "Analysis code: a functional multi-omic platform for nominating biomarkers and combination therapies in triple-negative breast cancer"
+authors:
+  - family-names: Merrill
+    given-names: Nathan
+    affiliation: "University of Michigan"
+  - family-names: Rastogi
+    given-names: Tusharika
+    affiliation: "University of Michigan"
+  - family-names: Mukherjee
+    given-names: Gourab
+    affiliation: "University of Michigan"
+license: MIT
+preferred-citation:
+  type: article
+  title: "A functional multi-omic platform for nominating biomarkers and combination therapies in triple-negative breast cancer"
+  journal: "Cancer Research Communications"
+  year: 2026
+  authors:
+    - family-names: Merrill
+      given-names: Nathan
+  doi: "ADD-ARTICLE-DOI"
