@@ -1,5 +1,11 @@
 MIT License
 
+identifiers:
+  - type: doi
+    value: 10.7302/0rzn-e377
+    description: Archived release in Deep Blue Data
+repository-code: "https://github.com/nmerrill454/TNBC-CA4_Analysis_Code"
+
 Copyright (c) 2026 Nathan Merrill, University of Michigan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
