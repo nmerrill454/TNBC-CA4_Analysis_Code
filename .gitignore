@@ -1,0 +1,8 @@
+data/*
+!data/README.md
+*.csv
+!workflows/*.csv
+!workflows/**/*.csv
+__pycache__/
+.Rhistory
+.Rproj.user/
